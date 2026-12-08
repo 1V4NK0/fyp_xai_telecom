@@ -3,6 +3,7 @@ import joblib
 import matplotlib.pyplot as plt
 import pandas as pd
 from lime.lime_tabular import LimeTabularExplainer
+import shap
 
 # Loads the dataset and recreates the exact 23 encoded columns used when baseline Random Forest was trained.
 network_dataframe = pd.read_csv("data/deepslice_data.csv", index_col=0)
@@ -25,3 +26,9 @@ lime_explainer = LimeTabularExplainer(
     random_state=42,
 )
 print("LIME explainer ready! Classes:", list(random_forest_model.classes_))
+
+# Same two use cases as our SHAP plots so we can compare LIME vs SHAP on identical packets.
+sample_cases = {"urllc": "Healthcare", "embb": "Smartphone"}
+
+# TreeSHAP explainer initialized once (matches how SHAP explains this Random Forest in production).
+shap_explainer = shap.TreeExplainer(random_forest_model)
