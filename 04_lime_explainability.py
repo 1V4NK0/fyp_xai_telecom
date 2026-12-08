@@ -32,3 +32,47 @@ sample_cases = {"urllc": "Healthcare", "embb": "Smartphone"}
 
 # TreeSHAP explainer initialized once (matches how SHAP explains this Random Forest in production).
 shap_explainer = shap.TreeExplainer(random_forest_model)
+
+# Helper function: LIME passes perturbed fake packets as raw 2D NumPy arrays (no column names).
+# Wrapping them back into a DataFrame keeps feature names aligned and prevents sklearn warnings.
+def predict_probabilities(numpy_batch):
+    batch_dataframe = pd.DataFrame(numpy_batch, columns=feature_names)
+    return random_forest_model.predict_proba(batch_dataframe)
+
+for slice_tag, use_case_name in sample_cases.items():
+    # Finds the first dataset row matching this Use Case and grabs its 23 encoded inputs.
+    row_index = network_dataframe[network_dataframe["Use Case"] == use_case_name].index[0]
+    packet_array = X_encoded_inputs.loc[row_index].values
+    packet_dataframe = X_encoded_inputs.loc[[row_index]]
+
+    # Times LIME explanation generation in milliseconds (real-time 5G latency check).
+    # explain_instance generates ~5,000 perturbed samples, fits a local weighted Ridge surrogate,
+    # and returns an Explanation object containing top_labels, local fidelity (.score), and feature weights.
+    lime_start = time.time()
+    lime_explanation = lime_explainer.explain_instance(
+        data_row=packet_array,
+        predict_fn=predict_probabilities,
+        num_features=8,
+        top_labels=1,
+    )
+    lime_ms = (time.time() - lime_start) * 1000
+
+    # Times TreeSHAP on the exact same single packet in milliseconds for a fair speed comparison.
+    shap_start = time.time()
+    _ = shap_explainer(packet_dataframe)
+    shap_ms = (time.time() - shap_start) * 1000
+
+    # Gets the top predicted slice index and its text label (e.g., "URLLC" or "eMBB").
+    predicted_label_idx = lime_explanation.top_labels[0]
+    predicted_slice = random_forest_model.classes_[predicted_label_idx]
+
+    print(f"\n=== {use_case_name} Packet -> Predicted: {predicted_slice} ===")
+    print(f"LIME Local Fidelity (R^2): {lime_explanation.score:.4f} | LIME Time: {lime_ms:.1f} ms | TreeSHAP Time: {shap_ms:.1f} ms")
+    print("Top LIME Feature Rules:", lime_explanation.as_list(label=predicted_label_idx))
+
+    # Converts LIME's explanation into a Matplotlib Figure object (green = supports slice, red = opposes slice).
+    lime_figure = lime_explanation.as_pyplot_figure(label=predicted_label_idx)
+    lime_figure.suptitle(f"LIME Local Explanation ({use_case_name} -> {predicted_slice})", fontsize=11, fontweight="bold")
+    lime_figure.savefig(f"outputs/figures/lime_explanation_{slice_tag}.png", dpi=300, bbox_inches="tight")
+    plt.close(lime_figure)
+    print(f"Saved: outputs/figures/lime_explanation_{slice_tag}.png")
