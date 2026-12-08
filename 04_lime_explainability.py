@@ -82,6 +82,10 @@ for slice_tag, use_case_name in sample_cases.items():
     shap_series = pd.Series(shap_values.values[0, :, predicted_label_idx], index=feature_names)
     top_shap = shap_series.reindex(shap_series.abs().sort_values().tail(8).index)
 
+    # Builds "value = feature_name" labels matching SHAP's official waterfall plots (e.g., "100 = Packet delay").
+    # :g formats whole numbers cleanly ("1", "100") while keeping tiny floats exact ("1e-06").
+    top_shap.index = [f"{packet_dataframe.iloc[0][col]:g} = {col}" for col in top_shap.index]
+
     # Converts LIME's top-8 (rule, weight) list into a Series and reverses order (.iloc[::-1]) so #1 sits at the top.
     lime_pairs = lime_explanation.as_list(label=predicted_label_idx)
     top_lime = pd.Series({rule: weight for rule, weight in lime_pairs}).iloc[::-1]
