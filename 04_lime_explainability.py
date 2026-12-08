@@ -59,7 +59,7 @@ for slice_tag, use_case_name in sample_cases.items():
 
     # Times TreeSHAP on the exact same single packet in milliseconds for a fair speed comparison.
     shap_start = time.time()
-    _ = shap_explainer(packet_dataframe)
+    shap_values = shap_explainer(packet_dataframe)
     shap_ms = (time.time() - shap_start) * 1000
 
     # Gets the top predicted slice index and its text label (e.g., "URLLC" or "eMBB").
@@ -76,3 +76,33 @@ for slice_tag, use_case_name in sample_cases.items():
     lime_figure.savefig(f"outputs/figures/lime_explanation_{slice_tag}.png", dpi=300, bbox_inches="tight")
     plt.close(lime_figure)
     print(f"Saved: outputs/figures/lime_explanation_{slice_tag}.png")
+
+        # Extracts the 23 SHAP values for sample 0 and predicted slice, then keeps the top 8 by absolute impact.
+    # Sorted smallest-to-largest so barh draws the strongest feature right at the top of the chart.
+    shap_series = pd.Series(shap_values.values[0, :, predicted_label_idx], index=feature_names)
+    top_shap = shap_series.reindex(shap_series.abs().sort_values().tail(8).index)
+
+    # Converts LIME's top-8 (rule, weight) list into a Series and reverses order (.iloc[::-1]) so #1 sits at the top.
+    lime_pairs = lime_explanation.as_list(label=predicted_label_idx)
+    top_lime = pd.Series({rule: weight for rule, weight in lime_pairs}).iloc[::-1]
+
+    # Creates one 1x2 figure comparing SHAP (left) and LIME (right) side by side with generous spacing (wspace).
+    compare_figure, axes = plt.subplots(1, 2, figsize=(16, 5.5), layout="constrained")
+    shap_colors = ["#ff0051" if val > 0 else "#008bfb" for val in top_shap]
+    lime_colors = ["#2ca02c" if val > 0 else "#d62728" for val in top_lime]
+
+    top_shap.plot(kind="barh", ax=axes[0], color=shap_colors)
+    axes[0].axvline(0, color="black", linewidth=0.8)
+    axes[0].set_title(f"TreeSHAP Top 8 ({shap_ms:.1f} ms)", fontweight="bold")
+    axes[0].set_xlabel("SHAP Value (Contribution to Prediction)")
+
+    top_lime.plot(kind="barh", ax=axes[1], color=lime_colors)
+    axes[1].axvline(0, color="black", linewidth=0.8)
+    axes[1].set_title(f"LIME Top 8 ({lime_ms:.1f} ms | R^2 = {lime_explanation.score:.2f})", fontweight="bold")
+    axes[1].set_xlabel("LIME Surrogate Weight")
+
+    compare_figure.suptitle(f"SHAP vs. LIME Comparison: {use_case_name} -> {predicted_slice}", fontsize=13, fontweight="bold")
+    # plt.subplots_adjust(wspace=0.65, top=0.86)
+    compare_figure.savefig(f"outputs/figures/shap_vs_lime_{slice_tag}.png", dpi=300, bbox_inches="tight")
+    plt.close(compare_figure)
+    print(f"Saved: outputs/figures/shap_vs_lime_{slice_tag}.png")
