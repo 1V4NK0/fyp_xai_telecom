@@ -15,3 +15,13 @@ feature_names = joblib.load("models/model_features.joblib")
 # Ensures columns match the exact order the saved Random Forest expects.
 X_encoded_inputs = X_encoded_inputs[feature_names]
 
+# Initializes LIME's tabular explainer using training-set column statistics to know realistic feature ranges.
+# random_state=42 makes LIME's random perturbations reproducible across runs.
+lime_explainer = LimeTabularExplainer(
+    training_data=X_encoded_inputs.values,
+    feature_names=list(feature_names),
+    class_names=list(random_forest_model.classes_),
+    mode="classification",
+    random_state=42,
+)
+print("LIME explainer ready! Classes:", list(random_forest_model.classes_))
