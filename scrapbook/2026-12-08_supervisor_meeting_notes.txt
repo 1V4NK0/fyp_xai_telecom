@@ -10,11 +10,13 @@ Key Dates Noted:
 
 Supervisor Feedback & Next Actions:
 1. Tree-Model XAI Expansion (Priority before Ericsson meeting):
-   - Compare SHAP (TreeSHAP) vs LIME across multiple tree models
-     (Decision Tree, Random Forest, and XGBoost) — not just RF.
+   - Compare SHAP (TreeSHAP) vs LIME across Random Forest and XGBoost
+     (both support fast TreeSHAP natively).
 2. Full 6-Model XAI Benchmark (After Ericsson meeting / Seminar):
-   - Extend SHAP (KernelSHAP) and LIME across SVM, MLP, Naive Bayes,
-     and KNN once S1 module workload allows.
+   - Extend SHAP (KernelSHAP) and LIME across the remaining models
+     (AdaBoost, SVM, MLP, Naive Bayes, and KNN — note AdaBoost requires
+     KernelSHAP because shap.TreeExplainer does not natively support it)
+     once S1 module workload allows.
 3. GitHub Consistency Habit:
    - Make small, steady commits daily/frequently to demonstrate
      consistent effort for assessment.
