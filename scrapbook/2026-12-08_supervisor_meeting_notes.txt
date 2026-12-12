@@ -1,0 +1,22 @@
+SUPERVISOR MEETING NOTES - DR. JOHN HEALY (08 Dec 2026)
+
+Reported:
+- Completed 6-model 5-fold CV + 0-20% noise stress-test and initial
+  SHAP vs LIME comparison on Random Forest (2 test packets).
+
+Key Dates Noted:
+- Ericsson progress meeting: next week (mid-December 2026).
+- Christmas Seminar (10% review): ~14 January 2027.
+
+Supervisor Feedback & Next Actions:
+1. Tree-Model XAI Expansion (Priority before Ericsson meeting):
+   - Compare SHAP (TreeSHAP) vs LIME across Random Forest and XGBoost
+     (both support fast TreeSHAP natively).
+2. Full 6-Model XAI Benchmark (After Ericsson meeting / Seminar):
+   - Extend SHAP (KernelSHAP) and LIME across the remaining models
+     (AdaBoost, SVM, MLP, Naive Bayes, and KNN — note AdaBoost requires
+     KernelSHAP because shap.TreeExplainer does not natively support it)
+     once S1 module workload allows.
+3. GitHub Consistency Habit:
+   - Make small, steady commits daily/frequently to demonstrate
+     consistent effort for assessment.
