@@ -13,6 +13,15 @@ X_encoded_inputs = pd.get_dummies(network_dataframe.drop(columns=["slice Type"])
 random_forest_model = joblib.load("models/baseline_random_forest_model.joblib")
 feature_names = joblib.load("models/model_features.joblib")
 
+# Loads the XGBoost model and its encoder for the predicting labels (maps 0,1,2 back to URLLC, emBB, mMTC)
+xgboost_model = joblib.load("models/xgboost_model.joblib")
+xgb_label_encoder = joblib.load("models/xgb_label_encoder.joblib")
+
+models_to_explain = {
+    "RF": random_forest_model,
+    "XGBoost": xgboost_model
+}
+
 # Ensures columns match the exact order the saved Random Forest expects.
 X_encoded_inputs = X_encoded_inputs[feature_names]
 
@@ -33,11 +42,12 @@ sample_cases = {"urllc": "Healthcare", "embb": "Smartphone"}
 # TreeSHAP explainer initialized once (matches how SHAP explains this Random Forest in production).
 shap_explainer = shap.TreeExplainer(random_forest_model)
 
-# Helper function: LIME passes perturbed fake packets as raw 2D NumPy arrays (no column names).
-# Wrapping them back into a DataFrame keeps feature names aligned and prevents sklearn warnings.
-def predict_probabilities(numpy_batch):
-    batch_dataframe = pd.DataFrame(numpy_batch, columns=feature_names)
-    return random_forest_model.predict_proba(batch_dataframe)
+# factory function to reuse one LIME pipeline for any passed model without duplicating code
+def make_predict_fn(model):
+    def predict_probabilites(numpy_batch):
+        batch_dataframe = pd.DataFrame(numpy_batch, columns=feature_names)
+        return model.predict_proba(batch_dataframe)
+    return predict_probabilites
 
 for slice_tag, use_case_name in sample_cases.items():
     # Finds the first dataset row matching this Use Case and grabs its 23 encoded inputs.
