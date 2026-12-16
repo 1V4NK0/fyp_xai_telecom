@@ -1,3 +1,8 @@
+"""Early SVM 5-fold Stratified CV prototype with StandardScaler (superseded by 02c_model_comparison.py).
+
+Reads: data/deepslice_data.csv
+"""
+
 import time
 from sklearn.model_selection import StratifiedKFold, cross_validate
 import pandas as pd

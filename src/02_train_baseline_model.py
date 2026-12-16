@@ -1,3 +1,9 @@
+"""Trains the baseline Random Forest classifier on an 80/20 stratified split of DeepSlice.
+
+Reads: data/deepslice_data.csv
+Outputs: models/baseline_random_forest_model.joblib, models/model_features.joblib
+"""
+
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier

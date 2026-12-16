@@ -1,3 +1,9 @@
+"""Detailed 10-phase Exploratory Data Analysis (duplicates, leakage check, Mutual Information, Spearman correlation).
+
+Reads: data/deepslice_data.csv
+Outputs: outputs/figures/eda_summary_plots.png
+"""
+
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns

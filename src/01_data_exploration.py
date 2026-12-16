@@ -1,3 +1,9 @@
+"""Initial data exploration of the DeepSlice 5G dataset (shape, missing values, slice distribution).
+
+Reads: data/deepslice_data.csv
+Outputs: data/slice_type_summary.csv
+"""
+
 import pandas as pd
 
 # 0. Load the dataset

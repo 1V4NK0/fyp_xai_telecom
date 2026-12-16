@@ -1,3 +1,9 @@
+"""Generates an initial TreeSHAP waterfall explanation for a single eMBB prediction on the baseline Random Forest.
+
+Reads: data/deepslice_data.csv, models/baseline_random_forest_model.joblib, models/model_features.joblib
+Outputs: outputs/figures/shap_waterfall_embb.png
+"""
+
 import os; os.environ['MPLCONFIGDIR'] = '/tmp/matplotlib'
 import pandas as pd
 import joblib

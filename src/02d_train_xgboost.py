@@ -1,3 +1,9 @@
+"""Trains an XGBoost classifier on the same 80/20 split and 23-feature schema as the baseline Random Forest.
+
+Reads: data/deepslice_data.csv, models/model_features.joblib
+Outputs: models/xgboost_model.joblib, models/xgb_label_encoder.joblib
+"""
+
 import joblib
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report

@@ -1,3 +1,9 @@
+"""Benchmarks 6 ML models (RF, AdaBoost, SVM, MLP, Naive Bayes, KNN) with 5-fold CV and 0%-20% Gaussian noise stress-test.
+
+Reads: data/deepslice_data.csv
+Outputs: outputs/figures/model_noise_robustness.png
+"""
+
 import time
 import numpy as np
 import pandas as pd
