@@ -60,8 +60,8 @@ fyp_xai_telecom/
 
 ## Technology Stack
 
-* **Language:** Python 3.11+
-* **Data & ML:** `pandas`, `scikit-learn`, `joblib`
+* **Language:** Python 3.11+ (developed on Python 3.13)
+* **Data & ML:** `pandas`, `numpy`, `scikit-learn`, `xgboost`, `joblib`
 * **Explainability:** `shap`, `lime`
 * **Visualisation:** `matplotlib`, `seaborn`
 
@@ -69,31 +69,53 @@ fyp_xai_telecom/
 
 ## Getting Started
 
-1. **Clone the repository and activate your virtual environment:**
+1. **Clone the repository:**
    ```bash
    git clone https://github.com/1V4NK0/fyp_xai_telecom.git
    cd fyp_xai_telecom
-   source venv/bin/activate
    ```
 
-2. **Run the pipeline scripts sequentially:**
+2. **Create and activate a virtual environment:**
    ```bash
-   python 01_data_exploration.py
-   python 02_train_baseline_model.py
-   python 03_shap_explainability.py
+   python3 -m venv venv
+   source venv/bin/activate        # macOS / Linux
+   # venv\Scripts\activate         # Windows (Command Prompt)
+   ```
+
+3. **Install system & Python dependencies:**
+   * **macOS only (required for `xgboost`):**
+     ```bash
+     brew install libomp
+     ```
+   * **Install Python packages:**
+     ```bash
+     pip install --upgrade pip
+     pip install pandas numpy scikit-learn xgboost shap lime matplotlib seaborn joblib
+     ```
+
+4. **Run the scripts from the project root** (so `data/`, `models/`, and `outputs/` paths resolve correctly):
+   ```bash
+   python src/01_data_exploration.py
+   python src/01b_detailed_eda.py
+   python src/02_train_baseline_model.py
+   python src/02c_model_comparison.py
+   python src/02d_train_xgboost.py
+   python src/03_shap_explainability.py
+   python src/04_lime_and_shap_explainability_trees.py
    ```
 
 ---
 
 ## Progress & Roadmap
 
-- [x] **Phase 1:** Initial Data Exploration (`01_data_exploration.py`) & summary export
-- [x] **Phase 2:** Baseline Random Forest classifier (`02_train_baseline_model.py`)
-- [x] **Phase 3 (Initial):** Local SHAP Waterfall explainability (`03_shap_explainability.py`)
+- [x] **Phase 1:** Initial Data Exploration (`src/01_data_exploration.py`) & summary export
+- [x] **Phase 2:** Baseline Random Forest classifier (`src/02_train_baseline_model.py`)
+- [x] **Phase 3 (Initial):** Local TreeSHAP Waterfall explainability (`src/03_shap_explainability.py`)
 - [x] **Milestone:** Kickoff / Progress Review with Dr. John Healy & Ericsson Engineers (Juan Jose Agullo, Kalyan Desaraju)
-- [x] **Phase 3b:** Expanded EDA (feature distributions, class separability, correlations)
-- [x] **Phase 4:** Multi-model comparison (Random Forest, AdaBoost, SVM, MLP, Naive Bayes, KNN) + Stratified N-Fold Cross-Validation
-- [x] **Phase 5:** Overfitting check & controlled noise stress-testing
-- [ ] **Phase 6:** Global SHAP Beeswarm + LIME explainability & SHAP-vs-LIME quantitative benchmarking
-- [ ] **Phase 7:** Christmas Seminar Prototype (Semester 1 Review)
-- [ ] **Phase 8:** Interactive Streamlit Dashboard & Minor Dissertation (LaTeX)
+- [x] **Phase 3b:** Dataset provenance verification (DeepSlice, IEEE Access 2019) & 10-phase detailed EDA (`src/01b_detailed_eda.py`)
+- [x] **Phase 4:** 6-model 5-fold Stratified CV benchmark (RF, AdaBoost, SVM, MLP, Naive Bayes, KNN) & `0%`–`20%` Gaussian noise stress-test (`src/02c_model_comparison.py`)
+- [x] **Phase 5:** XGBoost training (`src/02d_train_xgboost.py`) & side-by-side TreeSHAP vs. LIME benchmark across RF & XGBoost (`src/04_lime_and_shap_explainability_trees.py`)
+- [x] **Milestone:** Ericsson Engineer Progress Update & Prototype Demo (December 2026)
+- [ ] **Phase 6:** Christmas Seminar Presentation & Review (14 January 2027)
+- [ ] **Phase 7:** Full 6-model XAI benchmark (`KernelSHAP` + `LIME` across AdaBoost, SVM, MLP, Naive Bayes, KNN) & global SHAP analysis (Semester 2)
+- [ ] **Phase 8:** Explanation stability under noisy telemetry, interactive Streamlit dashboard & Minor Dissertation (LaTeX) (Semester 2)
