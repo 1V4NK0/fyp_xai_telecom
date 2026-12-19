@@ -1,0 +1,17 @@
+ERICSSON PROGRESS UPDATE MEETING NOTES (18 Dec 2026)
+Attendees: Ivan Cherkes, Ericsson Engineer Juan Jose, Dr John Healy
+
+1. FEEDBACK
+- Presented the 9-slide progress update deck (dataset provenance, 10-phase EDA, 6-model CV + noise stress-test, RF vs. XGBoost TreeSHAP vs. LIME).
+- Ericsson engineers liked the progress and results — green light to continue with the current plan (Christmas Seminar + Semester 2 roadmap).
+
+2. NEW SUGGESTION: CONFORMAL PREDICTION
+- Ericsson uses Conformal Prediction for uncertainty quantification (Python library: MAPIE - https://mapie.readthedocs.io/en/latest/).
+- Instead of outputting a single class (e.g. URLLC), it outputs a guaranteed prediction set (e.g. {URLLC} when confident, or {URLLC, eMBB} when unsure) based on a chosen significance level (error rate limit, e.g. 5% error / 95% guarantee).
+- How it pairs with XAI:
+  * Standard SHAP/LIME only give point estimates without showing how confident to be.
+  * When a noisy/ambiguous packet gets a multi-class set (e.g. {URLLC, eMBB}), SHAP/LIME can explain *why* the model is uncertain.
+
+3. NEXT STEPS
+- Continue with current plan for the Christmas Seminar (14 Jan 2027).
+- Consider exploring Conformal Prediction (MAPIE) alongside the noisy-telemetry / stability experiments in Semester 2.
